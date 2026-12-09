@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gene Regulation at Scale in 3D — Interactive Flythrough</title>
+  <style>
+    :root {
+      --bg: #0f1318;
+      --surface: #171c23;
+      --surface-2: #1f2630;
+      --border: #2c3543;
+      --text: #eef2f6;
+      --muted: #9aa7b8;
+      --accent: #e5b869;
+      --accent-soft: rgba(229, 184, 105, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--text); }
+    p.subtitle { margin: 6px 0 0; color: var(--muted); max-width: 78ch; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .repo-link { font-size: 0.92rem; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .video-wrap {
+      position: relative;
+      background: #070a0e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    video {
+      display: block;
+      width: 100%;
+      max-height: 70vh;
+      background: #070a0e;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #293240; border-color: #465367; }
+    button.primary {
+      background: var(--accent);
+      color: #12151a;
+      border-color: var(--accent);
+      font-weight: 600;
+      min-width: 84px;
+      text-align: center;
+    }
+    button.primary:hover { background: #f0c77c; }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+    button.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .now-playing {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .now-playing strong { color: var(--text); }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .chapter-btn {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 12px;
+    }
+    .chapter-btn .ch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+    .chapter-btn .ch-time {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .chapter-btn .ch-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .legend-group h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    .swatch {
+      width: 18px;
+      height: 8px;
+      border-radius: 3px;
+      flex: 0 0 auto;
+    }
+    .meta-links { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
+    .contact-sheet { width: 100%; border-radius: 8px; display: block; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-left: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 18px; font-weight: 600; }
+    .viewer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-group, .viewer-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .viewer-wrap {
+      position: relative;
+      width: 100%;
+      height: 68vh;
+      min-height: 440px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0d1117;
+    }
+    .viewer-status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Gene Regulation at Scale in 3D</h1>
+        <p class="subtitle">
+          __DURATION__-second scale-accurate molecular journey and interactive 3D sculpture of human
+          <em>ACTB</em> DNA (3,954 bp), spliced mRNA (1,852 nt), and the final actin protein (375 aa)
+          at shared scale 1 nm = 0.4 mm.
+        </p>
+      </div>
+      __REPO_LINK__
+    </header>
+    __TABS_NAV__
+
+    <div id="video-panel" class="tab-panel">
+    <section class="card">
+      <div class="video-wrap">
+        <video id="player" controls playsinline preload="metadata"__POSTER_ATTR__ src="__VIDEO_SRC__"></video>
+      </div>
+      <div class="controls">
+        <button id="play-toggle" class="primary" type="button">Play</button>
+        <button id="restart" type="button">Restart</button>
+        <label class="toggle-label">
+          <input id="pause-next-station" type="checkbox">
+          <span>Pause at next station</span>
+        </label>
+      </div>
+      <div id="now-playing" class="now-playing">
+        <strong>Overview</strong> — Full scale-accurate scene (DNA → mRNA → Protein)
+      </div>
+      __DOWNLOAD_BLOCK__
+    </section>
+
+    <section class="card">
+      <h2>Jump to Station</h2>
+      <div id="chapters" class="chapters"></div>
+    </section>
+
+    <section class="card">
+      <h2>Scene Color Legend</h2>
+      <div class="legend-grid">
+        <div class="legend-group">
+          <h3>DNA (3,954 bp)</h3>
+          <div class="legend-item"><span class="swatch" style="background:#b2dcf7"></span>Promoter (500 bp)</div>
+          <div class="legend-item"><span class="swatch" style="background:#74b4e3"></span>Exons</div>
+          <div class="legend-item"><span class="swatch" style="background:#3c628a"></span>Introns</div>
+        </div>
+        <div class="legend-group">
+          <h3>mRNA (1,932 nt)</h3>
+          <div class="legend-item"><span class="swatch" style="background:#e8c69b"></span>5′ UTR (84 nt)</div>
+          <div class="legend-item"><span class="swatch" style="background:#f2804b"></span>Coding sequence (1,125 nt)</div>
+          <div class="legend-item"><span class="swatch" style="background:#dbb588"></span>3′ UTR (643 nt)</div>
+          <div class="legend-item"><span class="swatch" style="background:#f7f0e1"></span>Poly(A) tail (80 nt)</div>
+        </div>
+        <div class="legend-group">
+          <h3>Proteins &amp; Structural RNA</h3>
+          <div class="legend-item"><span class="swatch" style="background:#9fc4de"></span>Transcription factors &amp; chromatin</div>
+          <div class="legend-item"><span class="swatch" style="background:#4e9ad4"></span>RNA polymerase II</div>
+          <div class="legend-item"><span class="swatch" style="background:#8ec4bc"></span>RNA-binding proteins</div>
+          <div class="legend-item"><span class="swatch" style="background:#de8e80"></span>80S ribosome proteins</div>
+          <div class="legend-item"><span class="swatch" style="background:#f5dfa0"></span>rRNA &amp; tRNA</div>
+          <div class="legend-item"><span class="swatch" style="background:#f04340"></span>β-Actin protein product (375 aa)</div>
+        </div>
+      </div>
+    </section>
+
+    __CONTACT_SECTION__
+    </div>
+    __VIEWER_PANEL__
+  </main>
+
+  <script>
+    const CHAPTERS = __CHAPTERS_JSON__;
+    const video = document.getElementById("player");
+    const playToggle = document.getElementById("play-toggle");
+    const pauseNextStation = document.getElementById("pause-next-station");
+    const nowPlaying = document.getElementById("now-playing");
+    const chaptersEl = document.getElementById("chapters");
+    let stopAtTime = null;
+
+    function nextStationTimeAfter(currentTime) {
+      const next = CHAPTERS.find((ch) => ch.time > currentTime + 0.35);
+      return next ? next.time : null;
+    }
+
+    const chapterButtons = CHAPTERS.map((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chapter-btn";
+      btn.innerHTML =
+        `<span class="ch-top"><span>${ch.title}</span><span class="ch-time">${ch.timecode}</span></span>` +
+        `<span class="ch-desc">${ch.description}</span>`;
+      btn.addEventListener("click", () => {
+        const wasPlaying = !video.paused;
+        video.currentTime = ch.time;
+        stopAtTime = (wasPlaying && pauseNextStation.checked) ? nextStationTimeAfter(ch.time) : null;
+        if (wasPlaying) {
+          video.play().catch(() => {});
+        } else {
+          syncUI();
+        }
+      });
+      chaptersEl.appendChild(btn);
+      return btn;
+    });
+
+    function syncUI() {
+      const t = video.currentTime || 0;
+      if (pauseNextStation.checked && !video.paused && stopAtTime !== null && t >= stopAtTime - 0.08) {
+        video.pause();
+        video.currentTime = stopAtTime;
+        stopAtTime = null;
+      }
+      playToggle.textContent = video.paused ? "Play" : "Pause";
+      const displayTime = video.currentTime || 0;
+      let activeIdx = 0;
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        if (displayTime + 0.15 >= CHAPTERS[i].time) activeIdx = i;
+      }
+      chapterButtons.forEach((btn, i) => btn.classList.toggle("active", i === activeIdx));
+      const active = CHAPTERS[activeIdx];
+      nowPlaying.innerHTML = `<strong>${active.title}</strong> (${active.timecode}) — ${active.description}`;
+    }
+
+    playToggle.addEventListener("click", () => {
+      if (video.paused) {
+        stopAtTime = pauseNextStation.checked ? nextStationTimeAfter(video.currentTime || 0) : null;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+    document.getElementById("restart").addEventListener("click", () => {
+      video.currentTime = 0;
+      stopAtTime = pauseNextStation.checked ? nextStationTimeAfter(0) : null;
+      video.play().catch(() => {});
+    });
+    pauseNextStation.addEventListener("change", () => {
+      stopAtTime = pauseNextStation.checked && !video.paused ? nextStationTimeAfter(video.currentTime || 0) : null;
+    });
+
+    video.addEventListener("play", () => {
+      if (pauseNextStation.checked && stopAtTime === null) {
+        stopAtTime = nextStationTimeAfter(video.currentTime || 0);
+      }
+      syncUI();
+    });
+    video.addEventListener("pause", syncUI);
+    video.addEventListener("timeupdate", syncUI);
+    video.addEventListener("seeked", () => {
+      stopAtTime = pauseNextStation.checked && !video.paused ? nextStationTimeAfter(video.currentTime || 0) : null;
+      syncUI();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.target && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (video.paused) {
+          stopAtTime = pauseNextStation.checked ? nextStationTimeAfter(video.currentTime || 0) : null;
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      } else if (event.code === "ArrowLeft") {
+        event.preventDefault();
+        video.currentTime = Math.max(0, video.currentTime - 5);
+      } else if (event.code === "ArrowRight") {
+        event.preventDefault();
+        video.currentTime = Math.min(video.duration || __DURATION__, video.currentTime + 5);
+      }
+    });
+
+    syncUI();
+  </script>
+  __VIEWER_SCRIPT__
+</body>
+</html>

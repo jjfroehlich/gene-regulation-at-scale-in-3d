@@ -33,16 +33,19 @@ tools/
 *.blend2
 *.blend@
 *.MNSession
+optix7cache.db
 
 # other formats
 *.fbx
 *.glb
+!/docs/media/scene.glb
 
 # Regenerated raw exports; reduced molecular OBJ assets remain tracked
 assets/pymol_exports/surface_assets/
+assets/pymol_exports/surface_assets_v2_extra/
 assets/pymol_exports/scratch/
 
 # Source, config, tests, docs/images, assets/rcsb, and reduced surface assets are tracked.
 
 # Authored animation input: historical compact RNA used by the approved film.
-!/animation/assets/compact_mrna.blend
+!/assets/animation/compact_mrna.blend
