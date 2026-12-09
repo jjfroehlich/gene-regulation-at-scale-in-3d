@@ -1,0 +1,61 @@
+{
+  "bdna_1bna": {
+    "bbox_angstrom": [
+      22.679,
+      20.671,
+      42.295
+    ],
+    "z_min_angstrom": -21.977,
+    "z_max_angstrom": 20.318
+  },
+  "ssrna_1bna_chainA": {
+    "bbox_angstrom": [
+      22.371,
+      17.485,
+      36.8
+    ],
+    "z_min_angstrom": -17.894,
+    "z_max_angstrom": 18.906
+  },
+  "1H2V_chains": {
+    "counts": [
+      [
+        "C",
+        5954
+      ],
+      [
+        "Z",
+        825
+      ]
+    ],
+    "cbp80": [
+      "C"
+    ],
+    "cbp20": [
+      "Z"
+    ]
+  },
+  "7LUM_rings": {
+    "ringA": [
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P"
+    ],
+    "ringB": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "gap_angstrom": 50.61
+  }
+}
