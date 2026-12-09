@@ -1,65 +1,83 @@
-# Canonical Workflow
+[← Overview](../README.md)
 
-## Build
+# Workflow and build guide
 
-Run the current canonical scene workflow:
+All builds run on Windows, macOS, and Linux through a single root CLI (`build.py`).
 
-```powershell
-.\scripts\run_canonical_workflow.ps1
+## Prerequisites
+
+- Blender 5.1 or newer (auto-detected on Windows, macOS, and Linux, or pass `--blender-exe`).
+- Python 3.11 or newer (`Pillow` and `numpy` are needed only for 3D-print sheet and heatmap generation).
+- FFmpeg and FFprobe on `PATH` (for animation MP4 and GIF encoding).
+- PyMOL (optional, needed only when re-exporting molecular surfaces from raw RCSB mmCIF files).
+
+## Build commands
+
+Run all commands from the repository root.
+
+### Canonical scene, stills, and web 3D model
+
+```bash
+# Fast rebuild reusing tracked reduced molecular surfaces
+python build.py canonical --export-web
+
+# Faster 64-sample preview stills
+python build.py canonical --preview --export-web
+
+# Full rebuild from RCSB downloads and PyMOL surface exports
+python build.py canonical --full-rebuild --export-web
 ```
 
-Reuse downloaded and reduced molecular assets for a faster rebuild:
+Final renders use 256 Cycles samples with denoising (`AgX`, punchy look, GPU with CPU fallback). Outputs go to `outputs/canonical/`, refreshing `docs/images/canonical/*.jpg`, `docs/media/scene.glb` (Draco-compressed for Three.js), and full-resolution Sketchfab exports under `outputs/sketchfab/`.
 
-```powershell
-.\scripts\run_canonical_workflow.ps1 -SkipFetch -SkipPyMolExport -SkipReduction
+### Flythrough animation and interactive showcase
+
+```bash
+python build.py flythrough
 ```
 
-The workflow validates `config/scene_manifest.json`, fetches required RCSB structures when requested, exports and reduces PyMOL molecular surfaces, builds direct DNA/RNA meshes, validates molecular contacts, and renders the canonical overview, six shared-scale focused views, and six individually framed close-ups. A complete build refreshes the documentation JPEGs from that same generation.
+This renders the 66-second flythrough from `outputs/canonical/gene_expression_surface_style.blend` at 1280 × 720, 64 samples, 24 fps (1,585 frames). Completed frames are reused on reruns, and the build updates `docs/media/flythrough.mp4`, `docs/images/flythrough/flythrough-preview.gif`, and `docs/index.html`. Optional flags: `--smoke-test`, `--skip-video-render`, `--skip-readme-gif`, and `--refresh-gallery`.
 
-## Scale and biological interpretation
+### 3D-printable sculptures
 
-- Shared scene scale: `1 nm = 0.4 mm`.
-- ACTB promoter-plus-gene DNA: `3,954 bp`, comprising a `3,454 bp` gene span plus `500 bp` upstream promoter; contour length `537.744 mm`.
-- ACTB mRNA: `1,852 nt`, comprising `84 nt` 5′ UTR, `1,125 nt` coding sequence, and `643 nt` 3′ UTR; contour length `222.24 mm`.
-- Protein contour conversion: `0.36 nm` per amino acid.
+```bash
+# Resin specimen plaque, visuals, legend, palettes, and MSLA DFM audit
+python build.py print-v2 --publish-docs
 
-The DNA uses a B-form helix along the reader-order promoter/gene path. RNA polymerase II is attached at DNA fraction `1.0`, with the full mRNA's nascent 3′ end at the same gene-end coordinate.
+# To export split kits (modular socketed board + 4 separate parts for printing on smaller printers)
+python build.py print-v2 --split-kits
 
-The elongated RNA retains the deterministic conical centerline and smooth `surface_twisted_groove` envelope without radial nucleotide lobes. The compact reference remains the RNA-only `compact_rosette`, with 38 deterministic schematic stems and a 58% paired-fraction target.
+# Earlier eight-piece modular nylon kit, thickness audit, and voxel FEA
+python build.py print-v1 --render-preview
+```
 
-## Outputs
+Both exporters read `outputs/canonical/gene_expression_surface_style.blend` without modifying it and write meshes, renders, and audit JSON reports under `outputs/print/`.
 
-Canonical outputs are written under `outputs/canonical/`:
+### Molecular asset preparation
 
-- `gene_expression_surface_style.blend`
-- `gene_expression_surface_scene_report.json`
-- `preview_gene_expression_surface_style.png`
-- `preview_gene_expression_surface_style_full_overview.png`
-- `preview_gene_expression_surface_style_p53_dna.png`
-- `preview_gene_expression_surface_style_nucleosome_loop.png`
-- `preview_gene_expression_surface_style_polymerase_gene_end.png`
-- `preview_gene_expression_surface_style_ribosome_trna.png`
-- `preview_gene_expression_surface_style_actin_product.png`
-- `preview_gene_expression_surface_style_cas9_dna.png`
+RCSB mmCIF downloads, PyMOL solvent-excluded surface exports (1.4 Å probe radius), and Blender mesh reduction run through `build.py assets` (`src/canonical/prepare_surface_assets.py`):
 
-Each focused view also has an additional `_closeup.png` output. Shared-scale panels retain their 42 mm orthographic width; close-ups reserve space for titles and structural identifiers and display a measured 1–2–5-series nanometer scale bar. The overview uses right-side DNA, mRNA, and actin category labels with vertical extent lines, and desaturated comparison scales in the lower-left corner. All scale bars use a thicker grey stroke. The overview uses concise molecule names; structural identifiers remain in detail captions.
+```bash
+python build.py assets --step fetch --v2-extra
+python build.py assets --step export --v2-extra
+python build.py assets --step reduce --v2-extra
+```
 
-Final stills use AgX with Medium High Contrast, 256 samples, denoising, and an adaptive threshold of 0.015. The renderer selects an available GPU and falls back to CPU. Set the optional environment variable `CANONICAL_PREVIEW=1` for 64 samples and a 0.035 threshold.
+## Tests and validation
 
-The build also fails if Pol II is not at the final DNA coordinate, the RNA origin diverges from the gene endpoint, the lower-angle overview does not maintain the required projected DNA/mRNA separation, or any existing scale/contact/render invariant fails.
+```bash
+python build.py test --validate-scenes
+```
 
-## Animation
+This runs the unit tests (`tests/`) and checks saved canonical scene layout, scale bars, and label margins in background Blender (`outputs/validation/presentation.json`).
 
-Run `./animation/run_flythrough_animation.ps1` to build or resume the approved 66-second dark flythrough. This is an active project workflow, using the canonical molecular scene and its saved original camera route. Outputs are in `outputs/animation/`; the README GIF is generated from the delivered film at 1x speed. See [animation/README.md](../animation/README.md) for switches and validation.
+## Repository structure
 
-## Rebuild files
-
-The active animation retains its required original source in `outputs/animation/rollback/before_dark/` and its current resumable frames in `outputs/animation/staging/`.
-
-## Git inputs and generated files
-
-Track the manifest, source scripts, animation workflow and its `animation/assets/` source library, tests, documentation images, RCSB mmCIF inputs, and reduced molecular OBJ assets with their manifest. The canonical DNA/RNA geometry is built directly in Blender; the retired pseudoatom export pipeline and its proxy assets are not required.
-
-Generated Blender scenes, MP4s, frame caches, build reports, and validation output stay under the ignored `outputs/` directory. Raw PyMOL exports are regenerable and ignored. A fresh animation run automatically creates its canonical scene and original camera-route baseline from the tracked inputs.
-
-Use `scripts/validate_presentation.py` in background Blender for saved-scene checks; see [the animation validation commands](../animation/README.md). The tests use Python's standard-library unittest runner.
+| Path | Contents |
+| :--- | :--- |
+| `build.py` | Cross-platform CLI entry point for all workflows |
+| `src/` | Scene manifest (`scene_manifest.json`) and Python modules for `canonical/`, `animation/`, and `printing/` |
+| `assets/` | Tracked RCSB mmCIF structures, reduced PyMOL OBJ surfaces, animation baseline assets, and 2D collage source |
+| `docs/` | Public Markdown pages, interactive GitHub Pages showcase, and web-sized images/media |
+| `tests/` | Automated unit tests and Blender scene-presentation checks |
+| `outputs/` | Git-ignored local builds (`.blend`, `.stl`, `.mp4`, full-res PNGs, and reports) |

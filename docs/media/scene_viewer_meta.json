@@ -1,0 +1,206 @@
+{
+  "presets": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "target": [
+        0.036,
+        52.47,
+        36.2
+      ],
+      "offset": [
+        -55.0,
+        52.0,
+        155.0
+      ]
+    },
+    {
+      "id": "promoter",
+      "label": "Promoter & TFs",
+      "target": [
+        10.251,
+        0.316,
+        -18.606
+      ],
+      "offset": [
+        -8.0,
+        10.0,
+        26.0
+      ]
+    },
+    {
+      "id": "nucleosome",
+      "label": "Nucleosome",
+      "target": [
+        44.144,
+        -0.046,
+        -16.108
+      ],
+      "offset": [
+        -8.0,
+        9.0,
+        16.0
+      ]
+    },
+    {
+      "id": "pol2",
+      "label": "RNA Pol II",
+      "target": [
+        41.505,
+        -0.097,
+        37.566
+      ],
+      "offset": [
+        -10.0,
+        10.0,
+        18.0
+      ]
+    },
+    {
+      "id": "ribosome",
+      "label": "Human 80S Ribosome",
+      "target": [
+        19.43,
+        67.884,
+        89.554
+      ],
+      "offset": [
+        -14.0,
+        12.0,
+        26.0
+      ]
+    },
+    {
+      "id": "compact",
+      "label": "Compact mRNA",
+      "target": [
+        23.273,
+        88.916,
+        82.266
+      ],
+      "offset": [
+        -10.0,
+        9.0,
+        20.0
+      ]
+    },
+    {
+      "id": "actin",
+      "label": "ACTB Protein",
+      "target": [
+        17.994,
+        106.662,
+        81.631
+      ],
+      "offset": [
+        -6.0,
+        5.0,
+        10.0
+      ]
+    }
+  ],
+  "molecules": [
+    {
+      "name": "RNA polymerase II elongation complex",
+      "pdb_id": "2E2I",
+      "label": "RNA Pol II (2E2I)",
+      "source": "https://www.rcsb.org/structure/2E2I"
+    },
+    {
+      "name": "Ribosome small subunit",
+      "pdb_id": "4UG0",
+      "label": "40S subunit (4UG0)",
+      "source": "https://www.rcsb.org/structure/4UG0"
+    },
+    {
+      "name": "Ribosome large subunit",
+      "pdb_id": "4UG0",
+      "label": "60S subunit (4UG0)",
+      "source": "https://www.rcsb.org/structure/4UG0"
+    },
+    {
+      "name": "Standalone tRNA",
+      "pdb_id": "4TNA",
+      "label": "tRNA-Phe (4TNA)",
+      "source": "https://www.rcsb.org/structure/4TNA"
+    },
+    {
+      "name": "Nucleosome",
+      "pdb_id": "1AOI",
+      "label": "nucleosome (1AOI)",
+      "source": "https://www.rcsb.org/structure/1AOI"
+    },
+    {
+      "name": "Cas9",
+      "pdb_id": "4UN3",
+      "label": "Cas9-DNA (4UN3)",
+      "source": "https://www.rcsb.org/structure/4UN3"
+    },
+    {
+      "name": "Actin protein",
+      "pdb_id": "1J6Z",
+      "label": "actin (1J6Z)",
+      "source": "https://www.rcsb.org/structure/1J6Z"
+    },
+    {
+      "name": "Transcription factor 1",
+      "pdb_id": "6ML2",
+      "label": "ZBTB24 (6ML2)",
+      "source": "https://www.rcsb.org/structure/6ML2"
+    },
+    {
+      "name": "Transcription factor 4",
+      "pdb_id": "6KKS",
+      "label": "R2R3 MYB-DNA (6KKS)",
+      "source": "https://www.rcsb.org/structure/6KKS"
+    },
+    {
+      "name": "p53 tetramer bound to DNA",
+      "pdb_id": "3TS8",
+      "label": "p53-DNA (3TS8)",
+      "source": "https://www.rcsb.org/structure/3TS8"
+    },
+    {
+      "name": "Transcription factor 3",
+      "pdb_id": "3G73",
+      "label": "FOXM1-DBD (3G73)",
+      "source": "https://www.rcsb.org/structure/3G73"
+    },
+    {
+      "name": "Argonaute",
+      "pdb_id": "1U04",
+      "label": "Argonaute (1U04)",
+      "source": "https://www.rcsb.org/structure/1U04"
+    },
+    {
+      "name": "Poly(A)-binding RBP",
+      "pdb_id": "1CVJ",
+      "label": "PABP-RNA (1CVJ)",
+      "source": "https://www.rcsb.org/structure/1CVJ"
+    },
+    {
+      "name": "HuR-like RBP",
+      "pdb_id": "4ED5",
+      "label": "HuR-RNA (4ED5)",
+      "source": "https://www.rcsb.org/structure/4ED5"
+    },
+    {
+      "name": "Pumilio RBP",
+      "pdb_id": "3Q0Q",
+      "label": "PUM2-RNA (3Q0Q)",
+      "source": "https://www.rcsb.org/structure/3Q0Q"
+    },
+    {
+      "name": "MS2 coat protein MCP",
+      "pdb_id": "1ZDH",
+      "label": "MS2-RNA (1ZDH)",
+      "source": "https://www.rcsb.org/structure/1ZDH"
+    },
+    {
+      "name": "mCherry/RFP tag",
+      "pdb_id": "2H5Q",
+      "label": "mCherry (2H5Q)",
+      "source": "https://www.rcsb.org/structure/2H5Q"
+    }
+  ]
+}

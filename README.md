@@ -1,101 +1,61 @@
-# 3D Gene Expression Scene
+# Gene regulation at scale in 3D
 
-A three-dimensional sculpture of transcriptional and post-transcriptional control of gene expression. The scene follows a gene DNA path, mRNA spiral, to the final protein product for actin (ACTB). It includes RNA- and DNA-bound regulatory proteins, polymerase ii, Cas9, and the ribosomal translation machinery. The relative scale of molecules is accurate. 
-
-![Canonical overview render](docs/images/overview.jpg)
-
-## Render Details
-
-|  |  |
-| --- | --- |
-| ![Full p53 tetramer bound to DNA](docs/images/p53-dna.jpg) | ![Nucleosome core with wrapped DNA](docs/images/nucleosome-loop.jpg) |
-
-|  |  |
-| --- | --- |
-| ![RNA polymerase II at the gene end with the nascent RNA 3′ end](docs/images/transcription-end.jpg) | ![Ribosome with tRNA](docs/images/translation.jpg) |
-
-|  |  |
-| --- | --- |
-| ![ACTB protein product](docs/images/actin.jpg) | ![Cas9 with guide and target DNA](docs/images/cas9-dna.jpg) |
-
-## What Is Being Built Here
-- Scale-accurate 3D scene, at shared scale: `1 nm = 0.4 mm`.
-- ACTB promoter-plus-gene DNA: `3,454 bp` canonical ACTB, plus `500 bp` upstream promoter = `3,954 bp` total.
-- Actin spliced mRNA: `1,852 nt`, split into `5' UTR`, coding sequence, and `3' UTR` segments.
-- RNA polymerase II sits at the gene endpoint, where the full transcript's nascent `3′` end remains attached. Splicing is not shown, mRNA shown in final spliced form.
-- Note: this is of course not a realistic situation in a densely crowded cell. Also, between transcription and before translation the mRNA would need to be exported from the nucleus. 
-
-See [docs/references.md](docs/references.md) for PDB IDs and source links.
-
-## Flythrough
+This project models transcriptional and post-transcriptional regulation of the human *ACTB* (β-actin) gene at a single shared physical scale. From 3,954 bp of genomic DNA through mRNA and ribosomal translation to the 375 aa actin protein. Every molecular surface comes from experimental RCSB PDB coordinates so you can compare the true relative sizes of DNA, RNA, regulatory proteins, and the ribosome in one view. 
 
 <p align="center">
-  <img src="docs/images/flythrough-preview.gif" alt="Educational flythrough animation preview" width="560">
+  <a href="https://jjfroehlich.github.io/gene-regulation-at-scale-in-3d/">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20Open%20interactive%203D%20%26%20flythrough-2563eb?style=for-the-badge" alt="Open interactive 3D and flythrough showcase" height="36">
+  </a>
 </p>
 
-## 2D Collage
+<p align="center">
+  <img src="docs/images/canonical/overview.jpg" alt="Canonical overview of ACTB gene regulation at a shared physical scale" width="100%">
+</p>
 
-This project builds on an illustration I made in the past.
+## Shared physical scale
 
-![2D gene regulation molecular collage in scale](docs/images/gene_regulation_molecular_view_in_scale_v5.jpg)
+All detail renders use the same magnification and a 20 nm scale bar:
 
-> Transcriptional- and posttranscriptional control of gene expression in scale. Assembled as collage in Photoshop, then traced-, re-arranged-, and re-colored in Illustrator. Structures and components from: RCSB Protein Database & Bionumbers book. Main parts from https://mm.rcsb.org. The mRNA and the idea of the scale of actin mRNA to actin protein from https://book.bionumbers.org/which-is-bigger-mrna-or-the-protein-it-codes-for/ and other molecules from "molecules of the month" https://pdb101.rcsb.org/motm/181 https://pdb101.rcsb.org/motm/98 https://pdb101.rcsb.org/motm/112 https://pdb101.rcsb.org/motm/31.
+| | |
+| :---: | :---: |
+| ![p53 tetramer bound to DNA](docs/images/canonical/p53-dna.jpg) | ![RNA polymerase II at the gene end](docs/images/canonical/transcription-end.jpg) |
+| ![Human 80S ribosome with tRNA and nascent peptide](docs/images/canonical/translation.jpg) | ![ACTB β-actin protein product](docs/images/canonical/actin.jpg) |
 
-See [docs/references.md](docs/references.md) for source links and attribution details.
+See [Canonical scene and detail views](docs/canonical-scene.md) for all six panels and the scale table.
 
+## Flythrough and interactive viewer
 
-## Build from Scripts
+The [interactive web showcase](https://jjfroehlich.github.io/gene-regulation-at-scale-in-3d/) pairs a 66-second flythrough (with chapter markers) with a Three.js viewer for orbiting the scene in the browser.
 
-Run the complete canonical build from a PowerShell prompt:
+<p align="center">
+  <a href="https://jjfroehlich.github.io/gene-regulation-at-scale-in-3d/">
+    <img src="docs/images/flythrough/flythrough-preview.gif" alt="Preview of the 66-second molecular flythrough" width="520">
+  </a>
+</p>
 
-```powershell
-.\scripts\run_canonical_workflow.ps1
-```
+## Physical 3D-printed plaque
 
-For a quick rebuild that reuses already downloaded/exported/reduced assets:
+The scene is also adapted into a relief plaque for 3D printing. See [3D-printable sculptures](docs/3d-printing.md).
 
-```powershell
-.\scripts\run_canonical_workflow.ps1 -SkipFetch -SkipPyMolExport -SkipReduction
-```
+<p align="center">
+  <img src="docs/images/print/v2-plaque-obsidian.jpg" alt="Resin relief plaque on a warm oak desk showing ACTB nucleic acids and 22 molecular complexes" width="75%">
+</p>
 
-Canonical outputs are written to:
+## How to read the scene
 
-- `outputs/canonical/gene_expression_surface_style.blend`
-- `outputs/canonical/preview_gene_expression_surface_style.png`
-- `outputs/canonical/gene_expression_surface_scene_report.json`
+Read the layout from bottom to top: genomic DNA (3,954 bp) bound by transcription factors and a nucleosome ends at RNA polymerase II, a gap with three dots reminds us of splicing and nuclear export, then mature mRNA (1,932 nt, including an 80 nt poly(A) tail) carrying RNA-binding proteins and a docked 80S ribosome, up to compact folded mRNA and finished β-actin (375 aa). Living eukaryotic cells are far more crowded and separate nuclear splicing from cytoplasmic translation.
 
-Detail previews are written beside the main preview:
+## Origin
 
-- `outputs/canonical/preview_gene_expression_surface_style_full_overview.png`
-- `outputs/canonical/preview_gene_expression_surface_style_p53_dna.png`
-- `outputs/canonical/preview_gene_expression_surface_style_polymerase_gene_end.png`
-- `outputs/canonical/preview_gene_expression_surface_style_nucleosome_loop.png`
-- `outputs/canonical/preview_gene_expression_surface_style_ribosome_trna.png`
-- `outputs/canonical/preview_gene_expression_surface_style_actin_product.png`
-- `outputs/canonical/preview_gene_expression_surface_style_cas9_dna.png`
+This 3D scene grew out of an earlier 2D scale collage assembled from RCSB PDB and BioNumbers references.
 
-The build also produces a `_closeup.png` counterpart for each of the six detail previews and refreshes the overview and close-up JPEGs in `docs/images/` together. Final stills use 256 Cycles samples with denoising; set `CANONICAL_PREVIEW=1` for 64-sample previews.
+<p align="center">
+  <img src="docs/images/history/gene_regulation_molecular_view_in_scale_v5_dark.jpg" alt="Earlier 2D scale collage of gene regulation" width="75%">
+</p>
 
-The canonical build uses:
+## Documentation
 
-- `config/scene_manifest.json` as the single resolved scene manifest.
-- `scripts/fetch_rcsb_assets.py` to fetch mmCIF files.
-- `scripts/export_pymol_surface_assets.py` to export PyMOL molecular surfaces.
-- `scripts/reduce_surface_assets.py` to weld and decimate OBJ surfaces for Blender.
-- `scripts/blender_nucleic_meshes.py` to build scale-correct direct Blender DNA/RNA meshes.
-- `scripts/build_gene_expression_surface_scene.py` to build the gene-end arrangement and render the final scene.
-
-More details in [docs/workflow.md](docs/workflow.md).
-
-## Sketchfab Exports
-
-Upload-ready molecular-scene exports are written to `outputs/sketchfab/`:
-
-- `gene_expression_canonical_sketchfab.glb` (preferred)
-- `gene_expression_canonical_sketchfab.fbx` (fallback)
-
-Regenerate them from the canonical blend with:
-
-```powershell
-.\scripts\run_sketchfab_export.ps1
-```
+- [Canonical scene and detail views](docs/canonical-scene.md): six 20 nm close-ups and scale measurements.
+- [3D-printable sculptures](docs/3d-printing.md): resin plaque, palettes, printability checks, and nylon prototype.
+- [Workflow and build guide](docs/workflow.md): local rebuild commands for Windows, macOS, and Linux.
+- [References and PDB sources](docs/references.md): all 23 PDB entries and literature links.
